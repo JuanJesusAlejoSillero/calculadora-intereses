@@ -1333,6 +1333,8 @@
       btnIndividual.classList.toggle('active', depositMode === 'individual');
       globalRow.style.display = depositMode === 'global' ? 'flex' : 'none';
       periodsGrid.style.display = depositMode === 'individual' ? 'grid' : 'none';
+      const frequencyField = depositFrequencySelect.closest('.field');
+      if (frequencyField) frequencyField.style.display = depositMode === 'individual' ? 'none' : '';
     }
 
     function syncFrequencyOptions() {
@@ -2099,7 +2101,7 @@
         const gross = openingPrincipal / info.daysInYear * rate * info.days;
         const tax = taxEnabled ? computeTax(taxableGrossForYear + gross) - computeTax(taxableGrossForYear) : 0;
         const net = gross - tax;
-        const appliesDeposit = index % depositFrequency === 0;
+        const appliesDeposit = depositMode === 'individual' || index % depositFrequency === 0;
         const deposit = appliesDeposit ? (depositMode === 'global' ? globalDeposit : (deposits[index] || 0)) : 0;
 
         totalGross += gross;
