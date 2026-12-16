@@ -100,24 +100,6 @@
       margin-inline-end: auto;
     }
 
-    .header-toolbar.is-wrapped {
-      justify-content: center;
-    }
-
-    .header-toolbar.is-wrapped > .nav-link {
-      margin-inline-end: 0;
-    }
-
-    .toolbar-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 0.35rem 0.45rem 0.35rem 0.8rem;
-    }
-
     .toolbar-caption {
       font-size: 0.75rem;
       font-weight: 600;
@@ -755,24 +737,6 @@
       margin-top: 1rem;
     }
 
-    .badge {
-      display: inline-block;
-      background: rgba(11, 143, 110, 0.15);
-      padding: 0.2rem 0.5rem;
-      border-radius: 99px;
-      font-size: 0.7rem;
-      margin-left: 0.5rem;
-    }
-
-    .compound-badge {
-      display: inline-block;
-      background: rgba(11, 143, 110, 0.15);
-      padding: 0.2rem 0.5rem;
-      border-radius: 99px;
-      font-size: 0.7rem;
-      margin-left: 0.5rem;
-    }
-
     .note {
       background: var(--bg-tertiary);
       border-left: 4px solid var(--accent-blue);
@@ -875,10 +839,8 @@
         justify-content: center;
       }
 
-      .toolbar-group {
-        width: 100%;
-        justify-content: space-between;
-        border-radius: 1rem;
+      .header-toolbar > .nav-link {
+        margin-inline-end: 0;
       }
 
       .mode-group {
@@ -938,7 +900,7 @@
         </div>
 
         <div class="config-grid">
-          <div class="field"><label>Capital inicial (€)</label><input type="number" id="initial" value="36000" step="100">
+          <div class="field"><label>Capital inicial (€)</label><input type="number" id="initial" value="36000" min="0" step="100">
           </div>
           <div class="field"><label>Interés anual (%)</label><input type="number" id="rate" value="3" step="0.1"
               min="0"></div>
@@ -981,8 +943,8 @@
 
         <div class="section-title" id="contribution-title">APORTACIONES MENSUALES</div>
         <div class="deposit-mode">
-          <button class="mode-btn active" id="btn-global">Mismo importe todos los meses</button>
-          <button class="mode-btn" id="btn-individual">Individual por mes</button>
+          <button type="button" class="mode-btn active" id="btn-global" aria-pressed="true">Mismo importe todos los meses</button>
+          <button type="button" class="mode-btn" id="btn-individual" aria-pressed="false">Individual por mes</button>
         </div>
         <div id="global-row" class="global-input-row" style="display:flex;">
           <label id="global-deposit-label">Aportación mensual (€)</label>
@@ -1019,8 +981,8 @@
 
         <div class="section-title">GRÁFICA</div>
         <div class="chart-tabs detailed-only">
-          <button class="chart-tab active" id="tab-combined">Combinada</button>
-          <button class="chart-tab" id="tab-interest">Intereses</button>
+          <button type="button" class="chart-tab active" id="tab-combined" aria-pressed="true">Combinada</button>
+          <button type="button" class="chart-tab" id="tab-interest" aria-pressed="false">Intereses</button>
         </div>
         <div class="chart-wrap">
           <div id="main-chart" class="chart-surface" role="img" aria-live="polite"></div>
@@ -1494,10 +1456,21 @@
       localStorage.setItem(interestStateStorageKey, JSON.stringify(payload));
     }
 
+    function buildTaxBracketsMarkup() {
+      const formatLimit = (limit) => limit.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
+      let previousLimit = 0;
+      return SAVINGS_BRACKETS.map((bracket) => {
+        const range = bracket.limit === Infinity
+          ? `Más de ${formatLimit(previousLimit)}`
+          : `${formatLimit(previousLimit)} - ${formatLimit(bracket.limit)}`;
+        const rate = (bracket.rate * 100).toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '%';
+        previousLimit = bracket.limit;
+        return `<tr><td>${range}</td><td>${rate}</td></tr>`;
+      }).join('');
+    }
+
     function updateTaxNote() {
       if (taxEnabled) {
-        taxNoteEl.classList.remove('note-warning');
-        taxNoteEl.classList.add('note-info');
         taxNoteEl.innerHTML = `
           <strong>ℹ️ Escala anual de la base del ahorro</strong>
           <div class="tax-note-copy">La estimación fiscal aplica los tramos anuales de la base del ahorro en España y reinicia el acumulado al cambiar de ejercicio fiscal.</div>
@@ -1509,21 +1482,13 @@
                   <th>Tipo</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr><td>0 € - 6.000 €</td><td>19%</td></tr>
-                <tr><td>6.000 € - 50.000 €</td><td>21%</td></tr>
-                <tr><td>50.000 € - 200.000 €</td><td>23%</td></tr>
-                <tr><td>200.000 € - 300.000 €</td><td>27%</td></tr>
-                <tr><td>Más de 300.000 €</td><td>30%</td></tr>
-              </tbody>
+              <tbody>${buildTaxBracketsMarkup()}</tbody>
             </table>
           </div>
         `;
         return;
       }
 
-      taxNoteEl.classList.remove('note-warning');
-      taxNoteEl.classList.add('note-info');
       taxNoteEl.innerHTML = '<strong>ℹ️ Sin impuestos:</strong><div class="tax-note-copy">La calculadora muestra la rentabilidad bruta sin aplicar carga fiscal. Úsalo para comparar escenarios antes de impuestos o productos exentos.</div>';
     }
 
@@ -1672,7 +1637,7 @@
       const totalDays = rows.reduce((sum, row) => sum + row.days, 0);
       const effectiveTax = totals.totalGross > 0 ? fmtPct(totals.totalTax / totals.totalGross * 100) : '—';
       const lastClosing = rows.length > 0 ? fmt(rows[rows.length - 1].closingAssets) : '—';
-      const initialAmount = fmt(parseFloat(initialInput.value) || 0);
+      const initialAmount = fmt(Math.max(0, parseFloat(initialInput.value) || 0));
       totalRow.className = 'summary-row';
       totalRow.innerHTML = `<td colspan="2">Total general</td><td class="mono">${totalDays}</td><td class="mono">${initialAmount}</td><td class="mono">${fmt(totals.totalGross)}</td><td class="${taxCellClass}">${effectiveTax}</td><td class="mono green">${fmt(totals.totalNet)}</td><td class="mono">${fmt(totals.totalDeposits)}</td><td class="mono green">${lastClosing}</td>`;
       tableBodyEl.appendChild(totalRow);
@@ -1698,7 +1663,7 @@
       const totalDays = rows.reduce((sum, row) => sum + row.days, 0);
       const effectiveTax = totals.totalGross > 0 ? fmtPct(totals.totalTax / totals.totalGross * 100) : '—';
       const lastClosing = rows.length > 0 ? fmt(rows[rows.length - 1].closingAssets) : '—';
-      const initialAmount = fmt(parseFloat(initialInput.value) || 0);
+      const initialAmount = fmt(Math.max(0, parseFloat(initialInput.value) || 0));
       totalRow.className = 'summary-row';
       totalRow.innerHTML = `<td colspan="2">Total general</td><td class="mono">${totalDays}</td><td class="mono">${initialAmount}</td><td class="mono">${fmt(totals.totalGross)}</td><td class="${taxCellClass}">${effectiveTax}</td><td class="mono green">${fmt(totals.totalNet)}</td><td class="mono">${fmt(totals.totalDeposits)}</td><td class="mono green">${lastClosing}</td>`;
       tableBodyEl.appendChild(totalRow);
@@ -1715,10 +1680,14 @@
     }
 
     function renderLegend(tab, palette) {
-      const interestLabel = taxEnabled ? 'Interés neto acumulado' : 'Interés acumulado';
       const items = tab === 'interest'
-          ? [{ label: 'Interés bruto', color: palette.grossFill }, { label: interestLabel, color: palette.netFill }]
-          : [{ label: 'Capital base', color: palette.blueFill }, { label: interestLabel, color: palette.netFill }];
+          ? [{ label: 'Interés bruto', color: palette.grossFill }].concat(
+              taxEnabled ? [{ label: 'Interés neto', color: palette.netFill }] : []
+            )
+          : [
+              { label: 'Capital base', color: palette.blueFill },
+              { label: taxEnabled ? 'Interés neto acumulado' : 'Interés acumulado', color: palette.netFill }
+            ];
 
       chartLegendEl.innerHTML = items.map((item) => `
       <div class="legend-item">
@@ -1782,32 +1751,33 @@
 
       let config;
       if (activeTab === 'interest') {
+        const interestDatasets = [{
+          label: 'Interés bruto',
+          data: rows.map((row) => Number(row.gross.toFixed(2))),
+          backgroundColor: palette.grossFill,
+          borderColor: palette.green,
+          borderWidth: 1,
+          borderRadius: 8,
+          maxBarThickness: 40,
+          categoryPercentage: 1,
+          barPercentage: 1
+        }];
+        if (taxEnabled) {
+          interestDatasets.push({
+            label: 'Interés neto',
+            data: rows.map((row) => Number(row.net.toFixed(2))),
+            backgroundColor: palette.netFill,
+            borderColor: palette.green,
+            borderWidth: 1,
+            borderRadius: 8,
+            maxBarThickness: 40,
+            categoryPercentage: 1,
+            barPercentage: 1
+          });
+        }
         config = {
           type: 'bar',
-          data: {
-            labels,
-            datasets: [{
-              label: 'Interés bruto',
-              data: rows.map((row) => Number(row.gross.toFixed(2))),
-              backgroundColor: palette.grossFill,
-              borderColor: palette.green,
-              borderWidth: 1,
-              borderRadius: 8,
-              maxBarThickness: 40,
-              categoryPercentage: 1,
-              barPercentage: 1
-            }, {
-              label: 'Interés neto',
-              data: rows.map((row) => Number(row.net.toFixed(2))),
-              backgroundColor: palette.netFill,
-              borderColor: palette.green,
-              borderWidth: 1,
-              borderRadius: 8,
-              maxBarThickness: 40,
-              categoryPercentage: 1,
-              barPercentage: 1
-            }]
-          },
+          data: { labels, datasets: interestDatasets },
           options: sharedOptions
         };
       } else {
@@ -1876,13 +1846,12 @@
       renderLegend(activeTab, palette);
     }
 
-
     function calculate() {
-      const initial = parseFloat(initialInput.value) || 0;
-      const rate = (parseFloat(rateInput.value) || 0) / 100;
+      const initial = Math.max(0, parseFloat(initialInput.value) || 0);
+      const rate = Math.max(0, parseFloat(rateInput.value) || 0) / 100;
       const periodCount = getPeriodCount();
       const depositFrequency = parseInt(depositFrequencySelect.value, 10) || 1;
-      const globalDeposit = parseFloat(globalDepositInput.value) || 0;
+      const globalDeposit = Math.max(0, parseFloat(globalDepositInput.value) || 0);
       const deposits = getCurrentDeposits();
 
       let principalBalance = initial;
@@ -2024,16 +1993,6 @@
     syncDepositModeUi();
     syncChartTabs();
     buildGrid();
-
-    // Detect when header-toolbar items wrap to a new line and center them
-    function checkHeaderWrap() {
-      const isNarrow = window.matchMedia('(max-width: 768px)').matches;
-      document.querySelectorAll('.header-toolbar').forEach(tb => {
-        tb.classList.toggle('is-wrapped', isNarrow);
-      });
-    }
-    checkHeaderWrap();
-    window.addEventListener('resize', checkHeaderWrap);
   </script>
 </body>
 
