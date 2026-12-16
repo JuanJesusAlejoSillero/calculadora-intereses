@@ -1156,6 +1156,7 @@
     let chartTab = 'combined';
     let chartInstance = null;
     let lastRows = [];
+    let lastTotals = null;
     let persistTimer = null;
     let lastTaxNoteEnabled = null;
     const depositsByMode = { monthly: [], annual: [] };
@@ -1273,8 +1274,6 @@
     }
 
     function syncDepositModeUi() {
-      btnGlobal.classList.toggle('active', depositMode === 'global');
-      btnIndividual.classList.toggle('active', depositMode === 'individual');
       globalRow.style.display = depositMode === 'global' ? 'flex' : 'none';
       periodsGrid.style.display = depositMode === 'individual' ? 'grid' : 'none';
       const frequencyField = depositFrequencySelect.closest('.field');
@@ -1533,6 +1532,7 @@
       if (persist) persistInterestState();
       syncStatefulControls();
       syncChartTabs();
+      if (detailMode === 'detailed' && lastTotals) renderTable(lastRows, lastTotals);
       renderChart(lastRows);
     }
 
@@ -1956,6 +1956,7 @@
       }
 
       lastRows = rows;
+      lastTotals = { totalGross, totalNet, totalTax, totalDeposits };
       const endingAssets = principalBalance + liquidInterestBalance;
       const netShare = endingAssets > 0 ? Math.min(100, totalNet / endingAssets * 100) : 0;
 
@@ -1965,7 +1966,7 @@
       totalNetEl.textContent = fmt(totalNet);
       distributionBarEl.style.width = netShare + '%';
 
-      renderTable(rows, { totalGross, totalNet, totalTax, totalDeposits });
+      if (detailMode === 'detailed') renderTable(rows, lastTotals);
       updateTaxNote();
       renderChart(rows);
       schedulePersistInterestState();
