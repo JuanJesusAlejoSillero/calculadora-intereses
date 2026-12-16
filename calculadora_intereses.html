@@ -1138,6 +1138,7 @@
     let persistTimer = null;
     let lastTaxNoteEnabled = null;
     const depositsByMode = { monthly: [], annual: [] };
+    const monthInterestCells = [];
     const frequencyByMode = { monthly: 1, annual: 1 };
 
     function fmt(amount) {
@@ -1566,6 +1567,7 @@
       }
 
       periodsGrid.innerHTML = '';
+      monthInterestCells.length = 0;
       for (let index = 0; index < count; index++) {
         const info = getPeriodInfo(index);
         const card = document.createElement('div');
@@ -1576,6 +1578,7 @@
         <div class="month-interest" id="pi-${index}">—</div>
       `;
         periodsGrid.appendChild(card);
+        monthInterestCells.push(card.querySelector('.month-interest'));
         card.querySelector('input').addEventListener('input', (event) => {
           deposits[index] = Math.max(0, parseFloat(event.target.value) || 0);
           calculate();
@@ -1588,7 +1591,7 @@
       calculate();
     }
 
-    function renderMonthlyTable(rows, totals) {
+    function renderMonthlyTable(rows, totals, container) {
       const groups = {};
       for (const row of rows) {
         if (!groups[row.year]) groups[row.year] = [];
@@ -1621,7 +1624,7 @@
           } else {
             tr.innerHTML = `<td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingAssets)}</td><td class="mono">${grossAndAccum}</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${netAndAccum}</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
           }
-          tableBodyEl.appendChild(tr);
+          container.appendChild(tr);
         }
 
         const yearTotalRow = document.createElement('tr');
@@ -1630,13 +1633,13 @@
         const yearNetAndAccum = fmt(yearTotals.net);
         yearTotalRow.className = yearIndex !== years.length - 1 ? 'subtotal-row no-border-bottom' : 'subtotal-row';
         yearTotalRow.innerHTML = `<td>Total ${year}</td><td class="mono">${yearTotals.days}</td><td class="mono">${fmt(group[0].openingAssets)}</td><td class="mono">${yearGrossAndAccum}</td><td class="${taxCellClass}">${yearEffectiveTax}</td><td class="mono green">${yearNetAndAccum}</td><td class="mono">${fmt(yearTotals.deposits)}</td><td class="mono green">${fmt(group[group.length - 1].closingAssets)}</td>`;
-        tableBodyEl.appendChild(yearTotalRow);
+        container.appendChild(yearTotalRow);
 
         if (yearIndex !== years.length - 1) {
           const separator = document.createElement('tr');
           separator.className = 'year-separator';
           separator.innerHTML = '<td colspan="9" aria-hidden="true"></td>';
-          tableBodyEl.appendChild(separator);
+          container.appendChild(separator);
         }
       }
 
@@ -1644,7 +1647,7 @@
       footHead.className = 'foot-head';
       const periodLabel = tablePeriodHeaderEl.textContent;
       footHead.innerHTML = `<th>Ejercicio</th><th>${periodLabel}</th><th>Días</th><th>Capital inicial</th><th>Interés bruto (Σ)</th><th>Carga fiscal (%)</th><th>Interés neto (Σ)</th><th>Aportación</th><th>Capital final</th>`;
-      tableBodyEl.appendChild(footHead);
+      container.appendChild(footHead);
 
       const totalRow = document.createElement('tr');
       const totalDays = rows.reduce((sum, row) => sum + row.days, 0);
@@ -1653,24 +1656,24 @@
       const initialAmount = fmt(Math.max(0, parseFloat(initialInput.value) || 0));
       totalRow.className = 'summary-row';
       totalRow.innerHTML = `<td colspan="2">Total general</td><td class="mono">${totalDays}</td><td class="mono">${initialAmount}</td><td class="mono">${fmt(totals.totalGross)}</td><td class="${taxCellClass}">${effectiveTax}</td><td class="mono green">${fmt(totals.totalNet)}</td><td class="mono">${fmt(totals.totalDeposits)}</td><td class="mono green">${lastClosing}</td>`;
-      tableBodyEl.appendChild(totalRow);
+      container.appendChild(totalRow);
     }
 
-    function renderAnnualTable(rows, totals) {
+    function renderAnnualTable(rows, totals, container) {
       const taxCellClass = taxEnabled ? 'mono red' : 'mono';
       for (const row of rows) {
         const tr = document.createElement('tr');
         const taxRate = row.gross > 0 ? fmtPct(row.tax / row.gross * 100) : '—';
         const closingBalance = fmt(row.closingAssets);
         tr.innerHTML = `<td class="year-cell mono">${row.year}</td><td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingAssets)}</td><td class="mono">${fmt(row.gross)} (${fmt(row.accumGross)})</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${fmt(row.net)} (${fmt(row.accumNet)})</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
-        tableBodyEl.appendChild(tr);
+        container.appendChild(tr);
       }
 
       const footHead = document.createElement('tr');
       footHead.className = 'foot-head';
       const periodLabel = tablePeriodHeaderEl.textContent;
       footHead.innerHTML = `<th>Ejercicio</th><th>${periodLabel}</th><th>Días</th><th>Capital inicial</th><th>Interés bruto (Σ)</th><th>Carga fiscal (%)</th><th>Interés neto (Σ)</th><th>Aportación</th><th>Capital final</th>`;
-      tableBodyEl.appendChild(footHead);
+      container.appendChild(footHead);
 
       const totalRow = document.createElement('tr');
       const totalDays = rows.reduce((sum, row) => sum + row.days, 0);
@@ -1679,17 +1682,19 @@
       const initialAmount = fmt(Math.max(0, parseFloat(initialInput.value) || 0));
       totalRow.className = 'summary-row';
       totalRow.innerHTML = `<td colspan="2">Total general</td><td class="mono">${totalDays}</td><td class="mono">${initialAmount}</td><td class="mono">${fmt(totals.totalGross)}</td><td class="${taxCellClass}">${effectiveTax}</td><td class="mono green">${fmt(totals.totalNet)}</td><td class="mono">${fmt(totals.totalDeposits)}</td><td class="mono green">${lastClosing}</td>`;
-      tableBodyEl.appendChild(totalRow);
+      container.appendChild(totalRow);
     }
 
     function renderTable(rows, totals) {
       tableBodyEl.innerHTML = '';
       if (!rows.length) return;
+      const fragment = document.createDocumentFragment();
       if (periodMode === 'monthly') {
-        renderMonthlyTable(rows, totals);
-        return;
+        renderMonthlyTable(rows, totals, fragment);
+      } else {
+        renderAnnualTable(rows, totals, fragment);
       }
-      renderAnnualTable(rows, totals);
+      tableBodyEl.appendChild(fragment);
     }
 
     function renderLegend(tab, palette) {
@@ -1929,8 +1934,8 @@
           accumNet: cumulativeNetByYear
         });
 
-        const interestCell = document.getElementById(`pi-${index}`);
-        if (interestCell) interestCell.textContent = '+' + net.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        const interestCell = monthInterestCells[index];
+        if (interestCell) interestCell.textContent = '+' + fmt(net);
       }
 
       lastRows = rows;
