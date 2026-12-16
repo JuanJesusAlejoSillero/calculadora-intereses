@@ -8,7 +8,12 @@
   <script>
     (function () {
       const storageKey = 'theme';
-      const storedTheme = localStorage.getItem(storageKey);
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem(storageKey);
+      } catch {
+        storedTheme = null;
+      }
       const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       const resolvedTheme = storedTheme === 'light' || storedTheme === 'dark'
         ? storedTheme
@@ -1127,6 +1132,22 @@
     const interestStateStorageKey = 'interestCalculatorState';
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
 
+    function readStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // Almacenamiento no disponible (modo privado, cuota llena...): la app sigue funcionando.
+      }
+    }
+
     let periodMode = 'monthly';
     let detailMode = 'simple';
     let depositMode = 'global';
@@ -1335,18 +1356,12 @@
         themeTextSpan.innerText = 'Modo oscuro';
         themeToggle.setAttribute('aria-pressed', 'false');
       }
-      if (persist) localStorage.setItem(themeStorageKey, theme);
-    }
-
-    function resolveTheme() {
-      const saved = localStorage.getItem(themeStorageKey);
-      if (saved === 'light' || saved === 'dark') return saved;
-      return systemPrefersDark.matches ? 'dark' : 'light';
+      if (persist) writeStorage(themeStorageKey, theme);
     }
 
     function readStoredInterestState() {
       try {
-        const rawValue = localStorage.getItem(interestStateStorageKey);
+        const rawValue = readStorage(interestStateStorageKey);
         if (!rawValue) return null;
 
         const parsedValue = JSON.parse(rawValue);
@@ -1364,7 +1379,7 @@
     function resolveDetailMode(savedState = null) {
       const saved = savedState && typeof savedState.detailMode === 'string'
         ? savedState.detailMode
-        : localStorage.getItem(detailModeStorageKey);
+        : readStorage(detailModeStorageKey);
       return saved === 'detailed' ? 'detailed' : 'simple';
     }
 
@@ -1456,8 +1471,8 @@
         }
       };
 
-      localStorage.setItem(detailModeStorageKey, detailMode);
-      localStorage.setItem(interestStateStorageKey, JSON.stringify(payload));
+      writeStorage(detailModeStorageKey, detailMode);
+      writeStorage(interestStateStorageKey, JSON.stringify(payload));
     }
 
     function schedulePersistInterestState() {
@@ -1984,14 +1999,14 @@
     tabInterestEl.addEventListener('click', () => setChartTab('interest'));
     tabCombinedEl.addEventListener('click', () => setChartTab('combined'));
 
-    applyTheme(resolveTheme(), false);
+    applyTheme(document.documentElement.classList.contains('dark-mode') ? 'dark' : 'light', false);
     themeToggle.addEventListener('click', () => {
       const isDark = document.documentElement.classList.contains('dark-mode');
       applyTheme(isDark ? 'light' : 'dark');
       if (lastRows.length) renderChart(lastRows);
     });
     systemPrefersDark.addEventListener('change', (event) => {
-      if (!localStorage.getItem(themeStorageKey)) {
+      if (!readStorage(themeStorageKey)) {
         applyTheme(event.matches ? 'dark' : 'light', false);
         if (lastRows.length) renderChart(lastRows);
       }
