@@ -1900,7 +1900,7 @@
       }
 
       chartInstance = new window.Chart(context, config);
-      mainChartEl.setAttribute('aria-label', `${activeTab === 'interest' ? 'Intereses por periodo' : 'Vista combinada'} con ${rows.length} periodos`);
+      mainChartEl.setAttribute('aria-label', `${activeTab === 'interest' ? 'Intereses por periodo' : 'Vista combinada'} con ${rows.length} ${rows.length === 1 ? 'periodo' : 'periodos'}`);
       renderLegend(activeTab, palette);
     }
 
