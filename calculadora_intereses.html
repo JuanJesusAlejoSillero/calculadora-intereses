@@ -1293,7 +1293,8 @@
     }
 
     function getPeriodInfo(index) {
-      const startYear = parseInt(startYearInput.value, 10) || new Date().getFullYear();
+      const parsedYear = parseInt(startYearInput.value, 10);
+      const startYear = Math.min(2100, Math.max(1900, Number.isNaN(parsedYear) ? new Date().getFullYear() : parsedYear));
       if (periodMode === 'annual') {
         const year = startYear + index;
         const days = getDaysInYear(year);
@@ -1576,8 +1577,11 @@
       `;
         periodsGrid.appendChild(card);
         card.querySelector('input').addEventListener('input', (event) => {
-          deposits[index] = parseFloat(event.target.value) || 0;
+          deposits[index] = Math.max(0, parseFloat(event.target.value) || 0);
           calculate();
+        });
+        card.querySelector('input').addEventListener('change', (event) => {
+          event.target.value = String(deposits[index]);
         });
       }
 
@@ -1890,7 +1894,7 @@
         const tax = taxEnabled ? computeTax(taxableGrossForYear + gross) - computeTax(taxableGrossForYear) : 0;
         const net = gross - tax;
         const appliesDeposit = depositMode === 'individual' || index % depositFrequency === 0;
-        const deposit = appliesDeposit ? (depositMode === 'global' ? globalDeposit : (deposits[index] || 0)) : 0;
+        const deposit = appliesDeposit ? (depositMode === 'global' ? globalDeposit : Math.max(0, deposits[index] || 0)) : 0;
 
         totalGross += gross;
         totalNet += net;
@@ -1945,11 +1949,21 @@
       schedulePersistInterestState();
     }
 
-    initialInput.addEventListener('input', calculate);
-    rateInput.addEventListener('input', calculate);
+    [initialInput, rateInput, globalDepositInput].forEach((input) => {
+      input.addEventListener('input', calculate);
+      input.addEventListener('change', () => {
+        input.value = String(Math.max(0, parseFloat(input.value) || 0));
+        calculate();
+      });
+    });
     periodCountInput.addEventListener('input', buildGrid);
     startMonthSelect.addEventListener('change', buildGrid);
     startYearInput.addEventListener('input', buildGrid);
+    startYearInput.addEventListener('change', () => {
+      const parsedYear = parseInt(startYearInput.value, 10);
+      startYearInput.value = String(Math.min(2100, Math.max(1900, Number.isNaN(parsedYear) ? new Date().getFullYear() : parsedYear)));
+      buildGrid();
+    });
     depositFrequencySelect.addEventListener('change', () => {
       frequencyByMode[periodMode] = parseInt(depositFrequencySelect.value, 10) || 1;
       calculate();
@@ -1958,7 +1972,6 @@
     taxToggle.addEventListener('click', toggleTax);
     btnGlobal.addEventListener('click', () => setDepositMode('global'));
     btnIndividual.addEventListener('click', () => setDepositMode('individual'));
-    globalDepositInput.addEventListener('input', calculate);
     viewSimpleBtn.addEventListener('click', () => setDetailMode('simple'));
     viewDetailedBtn.addEventListener('click', () => setDetailMode('detailed'));
     periodMonthlyBtn.addEventListener('click', () => setPeriodMode('monthly'));
