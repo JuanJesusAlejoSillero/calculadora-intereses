@@ -1318,9 +1318,17 @@
       }
     }
 
+    function clampStartYear(value) {
+      const parsed = parseInt(value, 10);
+      return Math.min(2100, Math.max(1900, Number.isNaN(parsed) ? new Date().getFullYear() : parsed));
+    }
+
+    function getStartYear() {
+      return clampStartYear(startYearInput.value);
+    }
+
     function getPeriodInfo(index) {
-      const parsedYear = parseInt(startYearInput.value, 10);
-      const startYear = Math.min(2100, Math.max(1900, Number.isNaN(parsedYear) ? new Date().getFullYear() : parsedYear));
+      const startYear = getStartYear();
       if (periodMode === 'annual') {
         const year = startYear + index;
         const days = getDaysInYear(year);
@@ -1469,7 +1477,7 @@
         initial: Math.max(0, Number(initialInput.value) || 0),
         rate: Math.max(0, Number(rateInput.value) || 0),
         startMonth: parseInt(startMonthSelect.value, 10) || 0,
-        startYear: parseInt(startYearInput.value, 10) || new Date().getFullYear(),
+        startYear: getStartYear(),
         periodCount: getPeriodCount(),
         globalDeposit: Math.max(0, Number(globalDepositInput.value) || 0),
         frequencyByMode: {
@@ -2003,8 +2011,7 @@
     startMonthSelect.addEventListener('change', buildGrid);
     startYearInput.addEventListener('input', buildGrid);
     startYearInput.addEventListener('change', () => {
-      const parsedYear = parseInt(startYearInput.value, 10);
-      startYearInput.value = String(Math.min(2100, Math.max(1900, Number.isNaN(parsedYear) ? new Date().getFullYear() : parsedYear)));
+      startYearInput.value = String(getStartYear());
       buildGrid();
     });
     depositFrequencySelect.addEventListener('change', () => {
