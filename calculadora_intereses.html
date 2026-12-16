@@ -1164,6 +1164,7 @@
     const depositsByMode = { monthly: [], annual: [] };
     const monthInterestCells = [];
     const frequencyByMode = { monthly: 1, annual: 1 };
+    const countByMode = { monthly: 12, annual: 12 };
 
     function fmt(amount) {
       return amount.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -1245,11 +1246,14 @@
       }
     }
 
-    function getPeriodCount() {
-      const config = PERIOD_CONFIG[periodMode];
-      const parsed = parseInt(periodCountInput.value, 10);
+    function clampPeriodCount(mode, value) {
+      const parsed = parseInt(value, 10);
       const safeValue = Number.isNaN(parsed) ? 1 : parsed;
-      return Math.max(1, Math.min(config.countMax, safeValue));
+      return Math.max(1, Math.min(PERIOD_CONFIG[mode].countMax, safeValue));
+    }
+
+    function getPeriodCount() {
+      return clampPeriodCount(periodMode, periodCountInput.value);
     }
 
     function getCurrentDeposits() {
@@ -1289,10 +1293,9 @@
       const selectedValue = values.includes(frequencyByMode[periodMode]) ? frequencyByMode[periodMode] : values[0];
       depositFrequencySelect.innerHTML = values.map((value) => {
         if (value === 1) {
-          return `<option value="${value}">Cada ${periodMode === 'monthly' ? 'mes' : 'año'}</option>`;
+          return `<option value="${value}">Cada ${unitSingular}</option>`;
         }
-        const unit = value === 1 ? unitSingular : unitPlural;
-        return `<option value="${value}">Cada ${value} ${unit}</option>`;
+        return `<option value="${value}">Cada ${value} ${unitPlural}</option>`;
       }).join('');
       depositFrequencySelect.value = String(selectedValue);
     }
@@ -1311,7 +1314,7 @@
       startMonthField.style.display = periodMode === 'monthly' ? '' : 'none';
       periodCountInput.max = String(config.countMax);
       if (document.activeElement !== periodCountInput) {
-        periodCountInput.value = String(getPeriodCount());
+        periodCountInput.value = String(clampPeriodCount(periodMode, countByMode[periodMode]));
       }
     }
 
@@ -1419,7 +1422,14 @@
 
       const periodCountValue = parseInt(savedState.periodCount, 10);
       if (Number.isInteger(periodCountValue)) {
-        periodCountInput.value = String(Math.max(1, Math.min(PERIOD_CONFIG[periodMode].countMax, periodCountValue)));
+        countByMode[periodMode] = clampPeriodCount(periodMode, periodCountValue);
+        periodCountInput.value = String(countByMode[periodMode]);
+      }
+
+      if (savedState.countByMode && typeof savedState.countByMode === 'object') {
+        countByMode.monthly = clampPeriodCount('monthly', savedState.countByMode.monthly);
+        countByMode.annual = clampPeriodCount('annual', savedState.countByMode.annual);
+        periodCountInput.value = String(countByMode[periodMode]);
       }
 
       const globalDepositValue = Number(savedState.globalDeposit);
@@ -1465,6 +1475,10 @@
         frequencyByMode: {
           monthly: frequencyByMode.monthly,
           annual: frequencyByMode.annual
+        },
+        countByMode: {
+          monthly: countByMode.monthly,
+          annual: countByMode.annual
         },
         depositsByMode: {
           monthly: depositsByMode.monthly.slice(),
@@ -1540,6 +1554,7 @@
 
     function setPeriodMode(mode) {
       frequencyByMode[periodMode] = parseInt(depositFrequencySelect.value, 10) || 1;
+      countByMode[periodMode] = getPeriodCount();
       periodMode = mode;
       syncUiLabels();
       syncFrequencyOptions();
@@ -1981,7 +1996,10 @@
         calculate();
       });
     });
-    periodCountInput.addEventListener('input', buildGrid);
+    periodCountInput.addEventListener('input', () => {
+      countByMode[periodMode] = getPeriodCount();
+      buildGrid();
+    });
     startMonthSelect.addEventListener('change', buildGrid);
     startYearInput.addEventListener('input', buildGrid);
     startYearInput.addEventListener('change', () => {
