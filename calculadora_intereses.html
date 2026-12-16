@@ -2006,6 +2006,11 @@
       countByMode[periodMode] = getPeriodCount();
       buildGrid();
     });
+    periodCountInput.addEventListener('change', () => {
+      countByMode[periodMode] = getPeriodCount();
+      periodCountInput.value = String(countByMode[periodMode]);
+      buildGrid();
+    });
     startMonthSelect.addEventListener('change', buildGrid);
     startYearInput.addEventListener('input', buildGrid);
     startYearInput.addEventListener('change', () => {
