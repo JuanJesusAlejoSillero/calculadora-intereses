@@ -1523,14 +1523,16 @@
     }
 
     function syncChartTabs() {
-      setPressedState(tabInterestEl, chartTab === 'interest');
-      setPressedState(tabCombinedEl, chartTab === 'combined');
+      const activeTab = getActiveChartTab();
+      setPressedState(tabInterestEl, activeTab === 'interest');
+      setPressedState(tabCombinedEl, activeTab === 'combined');
     }
 
     function setDetailMode(mode, persist = true) {
       detailMode = mode === 'detailed' ? 'detailed' : 'simple';
       if (persist) persistInterestState();
       syncStatefulControls();
+      syncChartTabs();
       renderChart(lastRows);
     }
 
@@ -1589,7 +1591,7 @@
         card.className = 'month-card';
         card.innerHTML = `
         <div class="month-label">${info.cardLabel} <span>${info.days} días</span></div>
-        <input type="number" min="0" step="100" value="${deposits[index] || 0}" data-idx="${index}" placeholder="0">
+        <input type="number" min="0" step="100" value="${deposits[index] || 0}" data-idx="${index}" placeholder="0" aria-label="Aportación ${info.cardLabel}">
         <div class="month-interest" id="pi-${index}">—</div>
       `;
         periodsGrid.appendChild(card);
