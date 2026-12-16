@@ -1676,12 +1676,12 @@
           const taxRate = row.gross > 0 ? fmtPct(row.tax / row.gross * 100) : '—';
           const grossAndAccum = `${fmt(row.gross)} (${fmt(row.accumGross)})`;
           const netAndAccum = `${fmt(row.net)} (${fmt(row.accumNet)})`;
-          const closingBalance = fmt(row.openingPrincipal + row.net + row.deposit);
+          const closingBalance = fmt(row.closingAssets);
           if (rowIndex === 0) {
             const yearCellClass = yearIndex !== years.length - 1 ? 'year-cell mono year-no-border' : 'year-cell mono';
-            tr.innerHTML = `<td class="${yearCellClass}" rowspan="${group.length + 1}">${year}</td><td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingPrincipal)}</td><td class="mono">${grossAndAccum}</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${netAndAccum}</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
+            tr.innerHTML = `<td class="${yearCellClass}" rowspan="${group.length + 1}">${year}</td><td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingAssets)}</td><td class="mono">${grossAndAccum}</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${netAndAccum}</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
           } else {
-            tr.innerHTML = `<td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingPrincipal)}</td><td class="mono">${grossAndAccum}</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${netAndAccum}</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
+            tr.innerHTML = `<td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingAssets)}</td><td class="mono">${grossAndAccum}</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${netAndAccum}</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
           }
           tableBodyEl.appendChild(tr);
         }
@@ -1691,7 +1691,7 @@
         const yearGrossAndAccum = fmt(yearTotals.gross);
         const yearNetAndAccum = fmt(yearTotals.net);
         yearTotalRow.className = yearIndex !== years.length - 1 ? 'subtotal-row no-border-bottom' : 'subtotal-row';
-        yearTotalRow.innerHTML = `<td>Total ${year}</td><td class="mono">${yearTotals.days}</td><td class="mono">${fmt(group[0].openingPrincipal)}</td><td class="mono">${yearGrossAndAccum}</td><td class="${taxCellClass}">${yearEffectiveTax}</td><td class="mono green">${yearNetAndAccum}</td><td class="mono">${fmt(yearTotals.deposits)}</td><td class="mono green">${fmt(group[group.length - 1].closingPrincipal)}</td>`;
+        yearTotalRow.innerHTML = `<td>Total ${year}</td><td class="mono">${yearTotals.days}</td><td class="mono">${fmt(group[0].openingAssets)}</td><td class="mono">${yearGrossAndAccum}</td><td class="${taxCellClass}">${yearEffectiveTax}</td><td class="mono green">${yearNetAndAccum}</td><td class="mono">${fmt(yearTotals.deposits)}</td><td class="mono green">${fmt(group[group.length - 1].closingAssets)}</td>`;
         tableBodyEl.appendChild(yearTotalRow);
 
         if (yearIndex !== years.length - 1) {
@@ -1711,7 +1711,7 @@
       const totalRow = document.createElement('tr');
       const totalDays = rows.reduce((sum, row) => sum + row.days, 0);
       const effectiveTax = totals.totalGross > 0 ? fmtPct(totals.totalTax / totals.totalGross * 100) : '—';
-      const lastClosing = rows.length > 0 ? fmt(rows[rows.length - 1].closingPrincipal) : '—';
+      const lastClosing = rows.length > 0 ? fmt(rows[rows.length - 1].closingAssets) : '—';
       const initialAmount = fmt(parseFloat(initialInput.value) || 0);
       totalRow.className = 'summary-row';
       totalRow.innerHTML = `<td colspan="2">Total general</td><td class="mono">${totalDays}</td><td class="mono">${initialAmount}</td><td class="mono">${fmt(totals.totalGross)}</td><td class="${taxCellClass}">${effectiveTax}</td><td class="mono green">${fmt(totals.totalNet)}</td><td class="mono">${fmt(totals.totalDeposits)}</td><td class="mono green">${lastClosing}</td>`;
@@ -1723,8 +1723,8 @@
       for (const row of rows) {
         const tr = document.createElement('tr');
         const taxRate = row.gross > 0 ? fmtPct(row.tax / row.gross * 100) : '—';
-        const closingBalance = fmt(row.openingPrincipal + row.net + row.deposit);
-        tr.innerHTML = `<td class="year-cell mono">${row.year}</td><td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingPrincipal)}</td><td class="mono">${fmt(row.gross)} (${fmt(row.accumGross)})</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${fmt(row.net)} (${fmt(row.accumNet)})</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
+        const closingBalance = fmt(row.closingAssets);
+        tr.innerHTML = `<td class="year-cell mono">${row.year}</td><td>${row.periodLabel}</td><td class="mono">${row.days}</td><td class="mono">${fmt(row.openingAssets)}</td><td class="mono">${fmt(row.gross)} (${fmt(row.accumGross)})</td><td class="${taxCellClass}">${taxRate}</td><td class="mono green">${fmt(row.net)} (${fmt(row.accumNet)})</td><td class="mono">${fmt(row.deposit)}</td><td class="mono green">${closingBalance}</td>`;
         tableBodyEl.appendChild(tr);
       }
 
@@ -1737,7 +1737,7 @@
       const totalRow = document.createElement('tr');
       const totalDays = rows.reduce((sum, row) => sum + row.days, 0);
       const effectiveTax = totals.totalGross > 0 ? fmtPct(totals.totalTax / totals.totalGross * 100) : '—';
-      const lastClosing = rows.length > 0 ? fmt(rows[rows.length - 1].closingPrincipal) : '—';
+      const lastClosing = rows.length > 0 ? fmt(rows[rows.length - 1].closingAssets) : '—';
       const initialAmount = fmt(parseFloat(initialInput.value) || 0);
       totalRow.className = 'summary-row';
       totalRow.innerHTML = `<td colspan="2">Total general</td><td class="mono">${totalDays}</td><td class="mono">${initialAmount}</td><td class="mono">${fmt(totals.totalGross)}</td><td class="${taxCellClass}">${effectiveTax}</td><td class="mono green">${fmt(totals.totalNet)}</td><td class="mono">${fmt(totals.totalDeposits)}</td><td class="mono green">${lastClosing}</td>`;
@@ -2095,6 +2095,7 @@
         }
 
         const openingPrincipal = principalBalance;
+        const openingAssets = principalBalance + liquidInterestBalance;
         const gross = openingPrincipal / info.daysInYear * rate * info.days;
         const tax = taxEnabled ? computeTax(taxableGrossForYear + gross) - computeTax(taxableGrossForYear) : 0;
         const net = gross - tax;
@@ -2121,7 +2122,8 @@
           axisLabel: info.axisLabel,
           days: info.days,
           openingPrincipal,
-          closingPrincipal: principalBalance,
+          openingAssets,
+          closingAssets: totalAssets,
           gross,
           tax,
           net,
