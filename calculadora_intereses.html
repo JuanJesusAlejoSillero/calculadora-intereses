@@ -1594,7 +1594,7 @@
         card.innerHTML = `
         <div class="month-label">${info.cardLabel} <span>${info.days} días</span></div>
         <input type="number" min="0" step="100" value="${deposits[index] || 0}" data-idx="${index}" placeholder="0" aria-label="Aportación ${info.cardLabel}">
-        <div class="month-interest" id="pi-${index}">—</div>
+        <div class="month-interest">—</div>
       `;
         periodsGrid.appendChild(card);
         monthInterestCells.push(card.querySelector('.month-interest'));
@@ -1858,7 +1858,7 @@
                   ...sharedOptions.plugins.tooltip.callbacks,
                   afterBody: (ctx) => {
                     const dataIndex = ctx[0].dataIndex;
-                    return ['', `Capital final: ${fmt(rows[dataIndex].baseCapital + rows[dataIndex].interestComponent)}`];
+                    return ['', `Capital final: ${fmt(rows[dataIndex].totalAssets)}`];
                   }
                 }
               }
