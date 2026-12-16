@@ -900,11 +900,11 @@
         </div>
 
         <div class="config-grid">
-          <div class="field"><label>Capital inicial (€)</label><input type="number" id="initial" value="36000" min="0" step="100">
+          <div class="field"><label for="initial">Capital inicial (€)</label><input type="number" id="initial" value="36000" min="0" step="100">
           </div>
-          <div class="field"><label>Interés anual (%)</label><input type="number" id="rate" value="3" step="0.1"
+          <div class="field"><label for="rate">Interés anual (%)</label><input type="number" id="rate" value="3" step="0.1"
               min="0"></div>
-          <div class="field" id="start-month-field"><label>Mes inicial</label><select id="start-month">
+          <div class="field" id="start-month-field"><label for="start-month">Mes inicial</label><select id="start-month">
               <option value="0">Enero</option>
               <option value="1">Febrero</option>
               <option value="2">Marzo</option>
@@ -918,11 +918,11 @@
               <option value="10">Noviembre</option>
               <option value="11">Diciembre</option>
             </select></div>
-          <div class="field"><label>Año inicial</label><input type="number" id="start-year" value="2026" min="1900"
+          <div class="field"><label for="start-year">Año inicial</label><input type="number" id="start-year" value="2026" min="1900"
               max="2100"></div>
-          <div class="field"><label id="count-label">Número de meses</label><input type="number" id="period-count"
+          <div class="field"><label id="count-label" for="period-count">Número de meses</label><input type="number" id="period-count"
               value="12" min="1" max="1200" step="1"></div>
-          <div class="field"><label id="deposit-frequency-label">Frecuencia de aportación (meses)</label>
+          <div class="field"><label id="deposit-frequency-label" for="deposit-frequency">Frecuencia de aportación (meses)</label>
             <select id="deposit-frequency">
               <option value="1" selected>Cada mes</option>
               <option value="2">Cada 2 meses</option>
@@ -947,7 +947,7 @@
           <button type="button" class="mode-btn" id="btn-individual" aria-pressed="false">Individual por mes</button>
         </div>
         <div id="global-row" class="global-input-row" style="display:flex;">
-          <label id="global-deposit-label">Aportación mensual (€)</label>
+          <label id="global-deposit-label" for="global-deposit">Aportación mensual (€)</label>
           <input type="number" id="global-deposit" value="0" min="0" step="100">
         </div>
         <div class="months-grid" id="periods-grid"></div>

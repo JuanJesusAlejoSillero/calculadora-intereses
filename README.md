@@ -38,7 +38,7 @@ Los resultados proporcionados por la herramienta son **meramente orientativos** 
 
 2. Elige el tipo de vista según la cantidad de datos que quieras ver: `Simple` o `Detallada`.
 3. Selecciona si quieres calcular por periodos `Mensual` o `Anual`.
-4. Ajusta el saldo inicial, el interés anual, la fecha de inicio y la duración de la simulación.
+4. Ajusta el capital inicial, el interés anual, la fecha de inicio y la duración de la simulación.
 5. Configura la frecuencia de aportación y decide si las aportaciones serán iguales en todos los periodos o distintas en cada uno.
 6. Activa o desactiva `Interés compuesto` y `Calcular impuestos` según el escenario que quieras comparar.
 
@@ -52,12 +52,12 @@ La calculadora recuerda automáticamente en el mismo navegador la vista `Simple`
 - Aportaciones periódicas con modo global o individual por periodo.
 - Cálculo del saldo acumulado, intereses brutos, impuestos estimados e intereses netos.
 - Tabla de detalle por periodo con acumulados y totales por ejercicio.
-- Gráficas integradas para evolución del patrimonio, intereses por periodo y vista combinada.
+- Gráficas integradas con vista combinada (capital base + intereses) y vista de intereses por periodo.
 - Estimación opcional de la fiscalidad de la base del ahorro en España 2026.
 - Reinicio automático del cálculo fiscal al cambiar de ejercicio fiscal.
 - Tema claro y oscuro con detección automática del modo preferido en la primera visita.
 - Persistencia local automática de la vista, las preferencias de cálculo y la última simulación usada en ese navegador.
-- Funcionamiento offline, sin depender de servicios externos para los cálculos.
+- Funcionamiento offline, sin depender de servicios externos para los cálculos (Chart.js va incrustado en el propio HTML).
 
 ## ⚙️ Modelo de cálculo
 
