@@ -1498,7 +1498,10 @@
 
     function schedulePersistInterestState() {
       clearTimeout(persistTimer);
-      persistTimer = setTimeout(persistInterestState, 300);
+      persistTimer = setTimeout(() => {
+        persistTimer = null;
+        persistInterestState();
+      }, 300);
     }
 
     function buildTaxBracketsMarkup() {
