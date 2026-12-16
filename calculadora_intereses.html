@@ -1135,6 +1135,8 @@
     let chartTab = 'combined';
     let chartInstance = null;
     let lastRows = [];
+    let persistTimer = null;
+    let lastTaxNoteEnabled = null;
     const depositsByMode = { monthly: [], annual: [] };
     const frequencyByMode = { monthly: 1, annual: 1 };
 
@@ -1456,6 +1458,11 @@
       localStorage.setItem(interestStateStorageKey, JSON.stringify(payload));
     }
 
+    function schedulePersistInterestState() {
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(persistInterestState, 300);
+    }
+
     function buildTaxBracketsMarkup() {
       const formatLimit = (limit) => limit.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
       let previousLimit = 0;
@@ -1470,6 +1477,8 @@
     }
 
     function updateTaxNote() {
+      if (lastTaxNoteEnabled === taxEnabled) return;
+      lastTaxNoteEnabled = taxEnabled;
       if (taxEnabled) {
         taxNoteEl.innerHTML = `
           <strong>ℹ️ Escala anual de la base del ahorro</strong>
@@ -1933,7 +1942,7 @@
       renderTable(rows, { totalGross, totalNet, totalTax, totalDeposits });
       updateTaxNote();
       renderChart(rows);
-      persistInterestState();
+      schedulePersistInterestState();
     }
 
     initialInput.addEventListener('input', calculate);
@@ -1993,6 +2002,14 @@
     syncDepositModeUi();
     syncChartTabs();
     buildGrid();
+
+    window.addEventListener('pagehide', () => {
+      if (persistTimer) {
+        clearTimeout(persistTimer);
+        persistTimer = null;
+        persistInterestState();
+      }
+    });
   </script>
 </body>
 
