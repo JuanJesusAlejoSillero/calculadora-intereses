@@ -33,11 +33,13 @@
       --border-color: #e6e3db;
       --text-primary: #1f1e1b;
       --text-secondary: #5c5a55;
-      --text-tertiary: #85827b;
-      --accent-blue: #0b8f6e;
-      --accent-blue-hover: #17a27f;
-      --accent-green: #0b8f6e;
-      --accent-red: #e35f5f;
+      --text-tertiary: #6f6c66;
+      --accent-blue: #087a5d;
+      --accent-blue-hover: #066b51;
+      --accent-blue-rgb: 8, 122, 93;
+      --on-accent: #ffffff;
+      --accent-green: #087a5d;
+      --accent-red: #c53b3b;
       --accent-orange: #ec8c49;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.05);
       --shadow-lg: 0 12px 20px -8px rgba(0, 0, 0, 0.08);
@@ -51,9 +53,11 @@
       --border-color: #2c313a;
       --text-primary: #eceff4;
       --text-secondary: #b3b9c5;
-      --text-tertiary: #8a8f99;
+      --text-tertiary: #9aa0ab;
       --accent-blue: #3dd0c7;
       --accent-blue-hover: #66e0d8;
+      --accent-blue-rgb: 61, 208, 199;
+      --on-accent: #0a0c10;
       --accent-green: #3dd0c7;
       --accent-red: #ff7d7d;
       --accent-orange: #ffb976;
@@ -66,6 +70,30 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     html,
@@ -134,18 +162,18 @@
 
     .toolbar-switch:hover {
       background: var(--accent-blue);
-      color: white;
+      color: var(--on-accent);
       border-color: var(--accent-blue);
     }
 
-    .toolbar-switch[aria-pressed="true"] {
+    #themeToggle {
       border-color: var(--accent-blue);
       color: var(--accent-blue);
-      background: rgba(11, 143, 110, 0.08);
+      background: rgba(var(--accent-blue-rgb), 0.08);
     }
 
-    .toolbar-switch:hover[aria-pressed="true"] {
-      color: white;
+    #themeToggle:hover {
+      color: var(--on-accent);
       background: var(--accent-blue);
     }
 
@@ -238,6 +266,7 @@
       background: var(--bg-primary);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
+      min-height: 40px;
       padding: 0.6rem 0.75rem;
       border-radius: 0.5rem;
       font-size: 0.9rem;
@@ -249,7 +278,15 @@
     .field select:focus {
       outline: none;
       border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3px rgba(11, 143, 110, 0.15);
+      box-shadow: 0 0 0 3px rgba(var(--accent-blue-rgb), 0.18);
+    }
+
+    .field input:focus-visible,
+    .field select:focus-visible,
+    .global-input-row input:focus-visible,
+    .month-card input:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
     }
 
     .toggle-row {
@@ -262,6 +299,8 @@
     .toggle-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      min-height: 44px;
       gap: 10px;
       padding: 0.6rem 1.2rem;
       border: 1.5px solid var(--border-color);
@@ -351,6 +390,10 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
       padding: 0.45rem 0.9rem;
       border-radius: 999px;
       cursor: pointer;
@@ -363,17 +406,17 @@
 
     .segmented-btn:hover {
       color: var(--accent-blue);
-      background: rgba(11, 143, 110, 0.1);
+      background: rgba(var(--accent-blue-rgb), 0.1);
     }
 
     .segmented-btn.active {
       background: var(--accent-blue);
-      color: white;
-      box-shadow: 0 2px 6px rgba(11, 143, 110, 0.25);
+      color: var(--on-accent);
+      box-shadow: 0 2px 6px rgba(var(--accent-blue-rgb), 0.25);
     }
 
     .segmented-btn:hover[aria-pressed="true"] {
-      color: white;
+      color: var(--on-accent);
       background: var(--accent-blue-hover);
     }
 
@@ -394,6 +437,10 @@
     }
 
     .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
       padding: 0.6rem 1.4rem;
       border: 1.5px solid var(--border-color);
       background: var(--bg-secondary);
@@ -408,19 +455,19 @@
 
     .mode-btn:hover {
       border-color: var(--accent-green);
-      background: rgba(11, 143, 110, 0.1);
+      background: rgba(var(--accent-blue-rgb), 0.1);
       color: var(--accent-green);
     }
 
     .mode-btn.active {
       background: var(--accent-green);
       border-color: var(--accent-green);
-      color: white;
-      box-shadow: 0 2px 6px rgba(11, 143, 110, 0.25);
+      color: var(--on-accent);
+      box-shadow: 0 2px 6px rgba(var(--accent-blue-rgb), 0.25);
     }
 
     .mode-btn:hover.active {
-      color: white;
+      color: var(--on-accent);
       background: var(--accent-green);
     }
 
@@ -444,9 +491,16 @@
       background: var(--bg-primary);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
+      min-height: 40px;
       padding: 0.5rem 0.75rem;
       border-radius: 0.5rem;
       width: 160px;
+    }
+
+    .global-input-row input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(var(--accent-blue-rgb), 0.18);
     }
 
     .months-grid {
@@ -479,17 +533,21 @@
 
     .month-card input {
       width: 100%;
+      min-height: 36px;
       border: none;
       border-bottom: 1px solid var(--border-color);
+      border-radius: 4px 4px 0 0;
       background: transparent;
       font-size: 0.9rem;
       padding: 0.3rem 0;
       color: var(--text-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .month-card input:focus {
       outline: none;
       border-bottom-color: var(--accent-blue);
+      box-shadow: 0 3px 0 0 rgba(var(--accent-blue-rgb), 0.18);
     }
 
     .month-interest {
@@ -545,6 +603,10 @@
     }
 
     .segment-net {
+      background: linear-gradient(90deg, var(--accent-green), #0b8f6e);
+    }
+
+    html.dark-mode .segment-net {
       background: linear-gradient(90deg, var(--accent-green), #2bbd9e);
     }
 
@@ -582,7 +644,7 @@
       border: 1px solid var(--border-color);
       border-radius: 1rem;
       background:
-        radial-gradient(circle at top right, rgba(11, 143, 110, 0.08), transparent 40%),
+        radial-gradient(circle at top right, rgba(var(--accent-blue-rgb), 0.08), transparent 40%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 55%),
         var(--bg-tertiary);
       overflow: hidden;
@@ -618,6 +680,10 @@
     }
 
     .chart-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
       padding: 0.4rem 1rem;
       border: 1px solid var(--border-color);
       border-radius: 40px;
@@ -632,19 +698,19 @@
 
     .chart-tab:hover {
       border-color: var(--accent-blue);
-      background: rgba(11, 143, 110, 0.1);
+      background: rgba(var(--accent-blue-rgb), 0.1);
       color: var(--accent-blue);
     }
 
     .chart-tab.active {
       background: var(--accent-blue);
       border-color: var(--accent-blue);
-      color: white;
-      box-shadow: 0 2px 6px rgba(11, 143, 110, 0.25);
+      color: var(--on-accent);
+      box-shadow: 0 2px 6px rgba(var(--accent-blue-rgb), 0.25);
     }
 
     .chart-tab:hover.active {
-      color: white;
+      color: var(--on-accent);
       background: var(--accent-blue-hover);
     }
 
@@ -817,6 +883,22 @@
       border-bottom: none;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .calculator:hover,
+      .toggle-btn:hover {
+        transform: none;
+      }
+    }
+
     @media (max-width: 768px) {
       .container {
         padding: 1rem;
@@ -876,7 +958,7 @@
           <button type="button" class="segmented-btn active" id="view-simple" aria-pressed="true">Simple</button>
           <button type="button" class="segmented-btn" id="view-detailed" aria-pressed="false">Detallada</button>
         </div>
-        <button type="button" class="toolbar-switch" id="themeToggle" aria-pressed="true">
+        <button type="button" class="toolbar-switch" id="themeToggle">
           🌓 <span id="themeText">Modo claro</span>
         </button>
       </div>
@@ -990,13 +1072,14 @@
           <button type="button" class="chart-tab" id="tab-interest" aria-pressed="false">Intereses</button>
         </div>
         <div class="chart-wrap">
-          <div id="main-chart" class="chart-surface" role="img" aria-live="polite"></div>
+          <div id="main-chart" class="chart-surface" role="img"></div>
         </div>
         <div class="legend detailed-only" id="chart-legend"></div>
 
         <div class="section-title detailed-only" id="detail-section-title">DETALLE MENSUAL</div>
         <div class="table-wrap detailed-only">
           <table>
+            <caption class="sr-only">Detalle de intereses y capital por periodo</caption>
             <thead>
               <tr>
                 <th>Ejercicio</th>
@@ -1165,11 +1248,11 @@
     const countByMode = { monthly: 12, annual: 12 };
 
     function fmt(amount) {
-      return amount.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      return amount.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
     }
 
     function fmtPct(value) {
-      return value.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
+      return value.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' %';
     }
 
     function escapeMarkup(text) {
@@ -1231,9 +1314,12 @@
         blue,
         text,
         grid,
-        grossFill: withAlpha(green, 0.18),
-        netFill: withAlpha(green, 0.72),
-        blueFill: withAlpha(blue, 0.14)
+        grossFill: withAlpha(green, 0.45),
+        netFill: withAlpha(green, 0.82),
+        blueFill: withAlpha(blue, 0.45),
+        grossSwatch: withAlpha(green, 0.55),
+        netSwatch: green,
+        blueSwatch: withAlpha(blue, 0.55)
       };
     }
 
@@ -1361,10 +1447,10 @@
       document.documentElement.classList.toggle('dark-mode', theme === 'dark');
       if (theme === 'dark') {
         themeTextSpan.innerText = 'Modo claro';
-        themeToggle.setAttribute('aria-pressed', 'true');
+        themeToggle.setAttribute('aria-label', 'Activar modo claro');
       } else {
         themeTextSpan.innerText = 'Modo oscuro';
-        themeToggle.setAttribute('aria-pressed', 'false');
+        themeToggle.setAttribute('aria-label', 'Activar modo oscuro');
       }
       if (persist) writeStorage(themeStorageKey, theme);
     }
@@ -1742,12 +1828,12 @@
 
     function renderLegend(tab, palette) {
       const items = tab === 'interest'
-          ? [{ label: 'Interés bruto', color: palette.grossFill }].concat(
-              taxEnabled ? [{ label: 'Interés neto', color: palette.netFill }] : []
+          ? [{ label: 'Interés bruto', color: palette.grossSwatch }].concat(
+              taxEnabled ? [{ label: 'Interés neto', color: palette.netSwatch }] : []
             )
           : [
-              { label: 'Capital base', color: palette.blueFill },
-              { label: taxEnabled ? 'Interés neto acumulado' : 'Interés acumulado', color: palette.netFill }
+              { label: 'Capital base', color: palette.blueSwatch },
+              { label: taxEnabled ? 'Interés neto acumulado' : 'Interés acumulado', color: palette.netSwatch }
             ];
 
       chartLegendEl.innerHTML = items.map((item) => `
