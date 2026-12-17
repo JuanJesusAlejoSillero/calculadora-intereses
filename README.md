@@ -55,7 +55,7 @@ La calculadora recuerda automáticamente en el mismo navegador la vista `Simple`
 - Gráficas integradas con vista combinada (capital base + intereses) y vista de intereses por periodo.
 - Estimación opcional de la fiscalidad de la base del ahorro en España 2026.
 - Reinicio automático del cálculo fiscal al cambiar de ejercicio fiscal.
-- Tema claro y oscuro con detección automática del modo preferido en la primera visita.
+- Tema claro y oscuro con detección automática del modo preferido en la primera visita, con contraste revisado y foco de teclado visible en ambos temas.
 - Persistencia local automática de la vista, las preferencias de cálculo y la última simulación usada en ese navegador.
 - Funcionamiento offline, sin depender de servicios externos para los cálculos (Chart.js va incrustado en el propio HTML).
 
